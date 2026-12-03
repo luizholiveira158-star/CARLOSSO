@@ -1,0 +1,15 @@
+{
+  "name": "elo64-stockfish-online",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Elo64 online 18 aberturas Stockfish 19 Lite Single",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "stockfish": "19.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
