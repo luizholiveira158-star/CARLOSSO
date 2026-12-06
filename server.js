@@ -16,7 +16,10 @@ function respond(res, status, body, type = "text/plain; charset=utf-8") {
 const server = http.createServer((req,res) => {
   if (req.method !== "GET" && req.method !== "HEAD") return respond(res,405,"Método não permitido");
   const pathname = new URL(req.url, "http://localhost").pathname;
-  if (pathname === "/healthz") return respond(res,200,"ok");
+  if (pathname === "/healthz") {
+    const missing = Object.values(allowed).filter(([name])=>!fs.existsSync(path.join(bin,name))).map(([name])=>name);
+    return respond(res,missing.length?503:200,missing.length?"Stockfish ausente: "+missing.join(", "):"ok");
+  }
   let file, type;
   if (pathname === "/" || pathname === "/index.html") {
     file = path.join(root,"index.html"); type="text/html; charset=utf-8";
@@ -38,3 +41,8 @@ const server = http.createServer((req,res) => {
   });
 });
 server.listen(port,"0.0.0.0",()=>console.log("Elo64 pronto na porta "+port));
+for(const [name] of Object.values(allowed)){
+  const file=path.join(bin,name);
+  try{console.log("[Stockfish] arquivo verificado:", name, fs.statSync(file).size, "bytes");}
+  catch(e){console.error("[Stockfish] FALTA ARQUIVO:",name,e.code);}
+}
